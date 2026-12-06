@@ -4,7 +4,7 @@ import { startLoop } from './engine/loop.js';
 import { bindInput, mouse, keys } from './engine/input.js';
 import { setNavigator } from './engine/nav.js';
 import { drawCursor } from './engine/cursor.js';
-import { enterScene, updateStage, drawStage, pim } from './engine/stage.js';
+import { enterScene, updateStage, drawStage, edda } from './engine/stage.js';
 import { onClick, onKey, onArrive, hoverInfo, visibleHotspots, isBusy } from './engine/interact.js';
 import { say, updateDialogue, drawDialogue, dialogueActive, speaker, optionCount } from './ui/dialogue.js';
 import { drawInventory } from './ui/inventory.js';
@@ -27,7 +27,7 @@ setNavigator((id, from) => enterScene(id, from));
 onChange(() => { if (mode === 'play') saveGame(); });
 
 async function newGame() {
-  clearSave(); resetState(); enterScene('quay', 'start'); mode = 'play';
+  clearSave(); resetState(); enterScene('foyer', 'start'); mode = 'play';
   for (const [who, text] of OPENING) await say(who, text);
 }
 
@@ -54,7 +54,7 @@ bindInput(canvas, {
 
 function update(dt) {
   updateDialogue(dt);
-  fx.gullFlap = Math.max(0, fx.gullFlap - dt * 1.4);
+  fx.flicker = Math.max(0, fx.flicker - dt * 0.9);
   const arrived = updateStage(dt);
   if (mode === 'play') { if (arrived) onArrive(); tickMusic(); }
 }
@@ -73,7 +73,7 @@ function draw(t) {
   drawInventory(ctx, t, mouse);
   drawDialogue(ctx, t, mouse);
   if (fx.card) drawEndCard(ctx);
-  if (mouse.seen) {
+  if (mouse.seen && !fx.card) {
     if (info.label && !(dialogueActive() && mouse.y < 220)) drawVerbLabel(ctx, info.label, mouse.x, mouse.y, !!state.held && info.mode !== 'walk');
     drawCursor(ctx, info.mode, mouse.x, mouse.y, info.mode === 'walk' ? null : state.held, t);
   }
@@ -83,13 +83,13 @@ let frozenHint = false;
 const shotName = params.get('shot');
 const shotTime = shotName ? applyShot(shotName) : null;
 if (shotTime !== null) { mode = 'play'; frozen = shotTime; frozenHint = true; }
-else enterScene('quay', 'start');
+else enterScene('foyer', 'start');
 
 startLoop(update, (t) => { draw(t); window.__ready = true; }, frozen);
 
 // Test hooks for the scripted playthrough: read-only views of the world.
 window.__game = {
-  state, fx, mode: () => mode, busy: isBusy, pim, dialogue: dialogueActive, choices: optionCount,
+  state, fx, mode: () => mode, busy: isBusy, edda, dialogue: dialogueActive, choices: optionCount,
   hotspots: () => visibleHotspots().map((h) => ({ id: h.id, x: h.rect[0] + h.rect[2] / 2, y: h.rect[1] + h.rect[3] / 2, stand: h.stand })),
   flag, setFlag,
 };

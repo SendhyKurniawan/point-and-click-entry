@@ -1,4 +1,4 @@
-// Painter's tools: seeded random, gradients, glows, fog, grain, vignette, text pills. Everything is deterministic.
+// Painter's tools: seeded random, gradients, glows, lantern light, dust, grain, vignette, text pills. Everything is deterministic.
 import { C, hexA } from './palette.js';
 
 export function seeded(seed) {
@@ -45,7 +45,7 @@ export function chunk(ctx, fill, lw = 5) {
   ctx.lineWidth = lw; ctx.strokeStyle = C.ink; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
 }
 
-/** A drifting fog bank: soft puffs along a band, moving slowly with time t. */
+/** A drifting mist bank: soft puffs along a band, moving slowly with time t. */
 export function fogBand(ctx, y, h, t, a, seed = 1, hex = C.mist, speed = 14) {
   const r = seeded(seed);
   for (let i = 0; i < 9; i++) {
@@ -54,25 +54,34 @@ export function fogBand(ctx, y, h, t, a, seed = 1, hex = C.mist, speed = 14) {
   }
 }
 
-/** A lighthouse beam: an additive wedge of warm light leaving (x, y) at `ang`. */
-export function beam(ctx, x, y, ang, len, spread, a) {
+/** Additive light: brightens what is already painted instead of tinting it. */
+export function light(ctx, x, y, r, hex, a = 1, sy = 1) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, y, r, hex, a, sy); ctx.restore();
+}
+
+/** A wedge of warm light leaving (x, y) at `ang`, additive, fading with distance. */
+export function beam(ctx, x, y, ang, len, spread, a, hex = '#ffd48a') {
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   ctx.translate(x, y); ctx.rotate(ang);
   const g = ctx.createLinearGradient(0, 0, len, 0);
-  g.addColorStop(0, hexA('#ffe3a0', a)); g.addColorStop(1, hexA('#ffe3a0', 0));
+  g.addColorStop(0, hexA(hex, a)); g.addColorStop(1, hexA(hex, 0));
   ctx.fillStyle = g;
-  ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(len, -spread); ctx.lineTo(len, spread); ctx.lineTo(0, 7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(len, -spread); ctx.lineTo(len, spread); ctx.lineTo(0, 6); ctx.fill();
   ctx.restore();
 }
 
-export function stars(ctx, seed, n, yMax) {
-  const r = seeded(seed);
+/** Dust motes drifting round (x, y): seeded, so a frozen clock paints the same specks every time. */
+export function dust(ctx, x, y, t, n = 46, spread = 330) {
+  const r = seeded(31);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < n; i++) {
-    const x = r() * 1280, y = r() * yMax, s = 1 + r() * 2.2;
-    ctx.fillStyle = hexA('#e8f2ff', 0.35 + r() * 0.6);
-    ctx.fillRect(x, y, s, s);
+    const a = r() * 6.283, d = Math.sqrt(r()) * spread, ph = r() * 9, sz = 1.2 + r() * 2.2;
+    const px = x + Math.cos(a) * d * 1.3 + Math.sin(t * 0.3 + ph) * 14, py = y + Math.sin(a) * d * 0.7 + ((t * (4 + r() * 6) + ph * 40) % 60) - 30;
+    ctx.fillStyle = `rgba(255,224,170,${(0.35 + 0.3 * Math.sin(t * 1.3 + ph)) * (1 - d / (spread * 1.1))})`;
+    ctx.fillRect(px, py, sz, sz);
   }
+  ctx.restore();
 }
 
 let grainCache = null;
@@ -98,9 +107,9 @@ export function finish(ctx, fx, fy, t = 0) {
   ctx.fillStyle = ctx.createPattern(grainTile(), 'repeat');
   ctx.fillRect(-256, -256, 1536, 1056);
   ctx.restore();
-  const g = ctx.createRadialGradient(fx, fy, 260, 640, 400, 900);
-  g.addColorStop(0, 'rgba(4,8,18,0)');
-  g.addColorStop(1, 'rgba(4,8,18,0.62)');
+  const g = ctx.createRadialGradient(fx, fy, 300, 640, 420, 980);
+  g.addColorStop(0, 'rgba(3,6,16,0)');
+  g.addColorStop(1, 'rgba(3,6,16,0.5)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 1280, 800);
 }

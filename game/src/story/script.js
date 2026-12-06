@@ -1,40 +1,45 @@
 // Words of the game that are not tied to one hotspot: item descriptions, opening, ending, and refusals.
-import { flag } from './flags.js';
+import { flag, trusted } from './flags.js';
 
 export const ITEMS = {
-  pole: { name: 'lighting pole', look: 'My lighting pole. Long, brass, a little bent. Good for lamps, levers and rude gulls.' },
-  sprat: { name: 'sprat', look: 'A very silver, very smelly sprat. Gulls write poems about these.' },
-  spectacles: { name: 'spectacles', look: "Odile's spectacles. Round, brass and thick as bottle ends." },
-  key: { name: 'lighthouse key', look: "A heavy brass key, still warm from Odile's pocket." },
-  oilcan: { name: 'oil can', look: 'A full can of lamp oil. It smells of whales, or possibly fish.' },
-  scarf: { name: 'scarf', look: 'A striped wool scarf. Soft enough to wipe a lens.' },
+  lantern: { name: 'lantern', look: 'My storm lantern. Brass, a cracked pane, and a flame that has never once lied to me.' },
+  winkey: { name: 'winding key', look: 'A small brass key with a square socket. Clock-winder, music-box-winder: same family of key, same family of secrets.' },
+  studykey: { name: 'study key', look: 'A long iron key, cold as a doorknob in January. Silas Marrow kept it where nobody dusted.' },
+  musicbox: { name: 'music box', look: 'A walnut music box with a brass comb. It has no winding key, so it has no voice.' },
+  placecard: { name: 'place card', look: 'A place card in a looping hand: "Ambrose". It was laid face down. Nobody lays a card face down by accident.' },
+  teacup: { name: 'cold teacup', look: 'A cold teacup. A bitter dark film in the bottom, and a smell I know from the apothecary: laudanum.' },
+  letter: { name: 'unsent letter', look: 'Ambrose to Silas, never posted: "I cannot pay what I owe, and you will not forgive it. Tonight, then."' },
+  ledger: { name: 'ledger of debts', look: 'Silas Marrow\'s ledger. One column of names, one of sums. Ambrose\'s column runs off the page.' },
 };
 
 export const OPENING = [
-  ['pim', 'The lighthouse has gone dark, and the last ferry is due. Odile keeps the key.'],
-  ['pim', 'Click the floor to walk. Click glowing things to look, use and talk. Hold Tab to see them all.'],
+  ['edda', 'Marrowgate Hall. Thirty years shut, and the parish says dinner is still laid for three.'],
+  ['edda', 'Click the floor to walk, click glowing things to look, use and talk. Hold Tab to see them all.'],
 ];
 
 export function refusal(item, name) {
-  const lines = [`The ${name} won't care about my ${item}.`, `I can't think why I'd use that on the ${name}.`, `The ${name} just stares back. Nothing happens.`];
+  const lines = [`Holding my ${item} up to the ${name} tells me nothing new.`, `The ${name} has no use for my ${item}.`, `I cannot see how my ${item} and the ${name} belong together.`];
   return lines[(item.length + name.length) % 3];
 }
 
-/** Odile's closing words depend on how Pim behaved: the heart of "she remembers". */
+/** Hester's closing words depend on how Edda treated her and what Edda found: the heart of "she remembers". */
 export function endingLines() {
-  const lines = [['odile', 'Well. The beam has found the bay, and the Wren is answering with her horn.']];
-  if (flag('poked')) lines.push(['odile', 'You poked my gull with a stick, and still lit my lamp. Mortimer has not forgiven you. I have.']);
-  else if (flag('kind')) lines.push(['odile', 'Good manners all the way up the stair. Mortimer wants to adopt you.']);
-  else lines.push(['odile', 'No manners to speak of, but a steady pole. That will do for a lamplighter.']);
-  lines.push(['odile', flag('scarfFree') ? 'And you kept my scarf out of the soot. Keep it, it suits you.' : 'And a sprat for a scarf. A fair trade. Saltmere has a light again.']);
-  return lines;
+  const out = [];
+  out.push(['hester', trusted()
+    ? 'You shut the door against the wind when nobody else would. I knew then you would look properly, Inspector.'
+    : flag('apologised') ? 'You swung your lamp at me, then said you were sorry. I have not decided about the sorry. I am glad of the lamp, though.'
+      : 'You pointed your lamp in my face before you ever pointed it at the truth, Inspector. But you did point it at the truth.']);
+  out.push(['hester', flag('boxWound') ? 'And you wound his little tune. Master Silas hummed it over the tea tray, and I have hummed it alone for thirty years.' : 'I carried the tea cups that night and never poured them. Now someone else knows it too.']);
+  out.push(['hester', flag('clockOpen') ? 'Wind the clock if you like. It can run on to a quarter past three tomorrow, and the day after, and not stop for anyone.' : 'The clock can keep its quarter past three. It has earned the rest.']);
+  return out;
 }
 
 export function memoryList() {
   const out = [];
-  out.push(flag('poked') ? 'You poked the gull with a pole.' : 'You fed the gull instead of fighting it.');
-  if (flag('kind')) out.push('You complimented her hat.');
-  if (flag('cheeky')) out.push('You asked if Mortimer bites.');
-  out.push(flag('scarfFree') ? 'She gave you her scarf for free.' : 'You traded a sprat for her scarf.');
+  out.push(trusted() ? 'You shut the door against the wind.' : 'You put your lantern in her face.');
+  if (flag('apologised')) out.push('You said you were sorry, afterwards.');
+  if (flag('boxWound')) out.push('You wound the music box, and she hummed.');
+  out.push(flag('cardSeen') && flag('cupSeen') ? 'You found the place card and the cold cup.' : 'You found what the house let you find.');
+  out.push(flag('shelfFound') && trusted() ? 'She told you which book Master Silas never let her dust.' : 'You found the book by its clean spine, the long way.');
   return out;
 }

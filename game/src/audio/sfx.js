@@ -1,20 +1,20 @@
-// Short sound effects built from the synth: footsteps, gull, pick-up chime, clicks, creaks, horn, flame.
+// Short sound effects built from the synth: footsteps, door, creaks, music box, hum, paper, pick-up chime.
 import { tone, noise } from './synth.js';
 
-export const step = () => noise(0.07, 0.05, 260 + Math.random() * 80, 2, 'lowpass');
-export const click = () => tone(660, 0.06, 'triangle', 0.1);
-export const talkBlip = () => tone(300 + Math.random() * 120, 0.05, 'square', 0.03);
-export const pickup = () => { tone(784, 0.14, 'triangle', 0.18); tone(1175, 0.24, 'sine', 0.16, 0, 0.09); };
-export const chime = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.5, 'sine', 0.16, 0, i * 0.11));
-export const nope = () => tone(180, 0.18, 'sawtooth', 0.07, 120);
-export const creak = () => { tone(140, 0.5, 'sawtooth', 0.06, 210); noise(0.4, 0.04, 900, 4); };
-export const clunk = () => { tone(90, 0.22, 'square', 0.14, 50); noise(0.15, 0.1, 400, 1); };
-export const flame = () => { noise(0.7, 0.12, 1800, 0.7, 'highpass'); tone(220, 0.6, 'sine', 0.08, 440); };
-export const wipe = () => noise(0.5, 0.07, 3200, 1.5, 'bandpass');
-export const pour = () => noise(0.9, 0.08, 1500, 3, 'bandpass');
-export const horn = () => { tone(110, 1.6, 'sawtooth', 0.1, 98); tone(165, 1.6, 'triangle', 0.1, 147); };
-export function gull() {
-  tone(1500, 0.18, 'sawtooth', 0.05, 900);
-  tone(1250, 0.22, 'sawtooth', 0.05, 780, 0.2);
-  tone(1400, 0.3, 'sawtooth', 0.04, 700, 0.45);
+let n = 0;
+export const step = () => noise(0.09, 0.06, 200 + ((n++ * 37) % 60), 2, 'lowpass');
+export const click = () => tone(520, 0.06, 'triangle', 0.08);
+export const talkBlip = () => tone(300 + ((n++ * 53) % 120), 0.05, 'square', 0.03);
+export const pickup = () => { tone(660, 0.16, 'triangle', 0.14); tone(988, 0.3, 'sine', 0.12, 0, 0.1); };
+export const chime = () => [440, 523, 659, 880].forEach((f, i) => tone(f, 0.9, 'sine', 0.12, 0, i * 0.22));
+export const nope = () => { tone(150, 0.3, 'sawtooth', 0.06, 90); noise(0.3, 0.05, 700, 2); };
+export const creak = () => { tone(110, 0.8, 'sawtooth', 0.045, 190); noise(0.6, 0.035, 700, 5); };
+export const clunk = () => { tone(80, 0.3, 'square', 0.14, 45); noise(0.2, 0.09, 350, 1); };
+export const paper = () => noise(0.35, 0.05, 4200, 1.2, 'bandpass');
+export const hum = () => [330, 392, 370, 294].forEach((f, i) => tone(f, 0.9, 'sine', 0.07, f * 0.99, i * 0.7));
+
+/** The music box tune: eight notes of a minor-key lullaby, a plink with a glassy overtone each. */
+export const TUNE = [659, 784, 740, 659, 587, 659, 523, 494];
+export function musicBox(vol = 0.1) {
+  TUNE.forEach((f, i) => { tone(f, 1.4, 'triangle', vol, 0, i * 0.42); tone(f * 2, 0.5, 'sine', vol * 0.35, 0, i * 0.42); });
 }

@@ -1,28 +1,28 @@
 // Staged, deterministic game states for ?shot=<name>: the same code that plays the game, put in a moment worth photographing.
 import { state, fx } from '../story/flags.js';
 import { say, skipTypewriter } from '../ui/dialogue.js';
-import { enterScene, pim } from '../engine/stage.js';
+import { enterScene, edda } from '../engine/stage.js';
 import { snapTo } from '../engine/walker.js';
 import { mouse } from '../engine/input.js';
 
-const MEMORY = { met: 1, told: 1, kind: 1, poked: 1, gullGone: 1, hasSpecs: 1, gaveSpecs: 1, hasKey: 1 };
+const BASE = { met: 1, doorShut: 1, kind: 1, clockSeen: 1, clockOpen: 1 };
 
 const SHOTS = {
   cover: {
-    scene: 'quay', from: 'start', at: [345, 660], face: 1, flags: { ...MEMORY, gotSprat: 1 }, inv: ['pole', 'key', 'sprat'], held: null,
-    mouse: [1010, 540], line: ['odile', 'You again. The one who pokes gulls and returns spectacles. I am still deciding which.'],
+    scene: 'foyer', from: 'start', at: [640, 662], face: -1, flags: { ...BASE, cupSeen: 1, cardSeen: 1 }, inv: ['lantern', 'winkey', 'placecard', 'teacup'], held: null,
+    mouse: [900, 440], line: ['hester', 'You have been in the dining room. Mind what you lift in there, Inspector. The house was laid for three.'],
   },
-  rack: {
-    scene: 'netRack', from: 'path', at: [560, 654], face: 1, flags: { met: 1, told: 1, kind: 1, gotSprat: 1 }, inv: ['pole', 'sprat'], held: 'sprat',
-    mouse: [728, 452], line: ['pim', 'Mortimer sits on something shiny. A stick would not be polite. Something tasty might be.'],
+  dining: {
+    scene: 'diningRoom', from: 'foyer', at: [980, 668], face: 1, flags: { ...BASE, cupSeen: 1 }, inv: ['lantern', 'winkey', 'teacup'], held: 'winkey',
+    mouse: [1150, 400], line: ['edda', 'The key would fit, but a music box wants carrying to someone who might know its tune.'],
   },
-  shed: {
-    scene: 'boatShed', from: 'door', at: [960, 656], face: 1, flags: { ...MEMORY, scarfGot: 1, scarfFree: 1 }, inv: ['pole', 'key', 'scarf'], held: 'pole',
-    mouse: [1096, 466], line: ['pim', 'A pole is only a lever with ambitions. Easy now, rusty latch.'],
+  remembers: {
+    scene: 'library', from: 'foyer', at: [470, 664], face: 1, flags: { ...BASE, cupSeen: 1, cardSeen: 1, boxTaken: 1, boxWound: 1, hummed: 1, shelfFound: 1 }, inv: ['lantern', 'placecard', 'teacup', 'musicbox'], held: null,
+    mouse: [296, 462], line: ['hester', 'I have kept something from you, Inspector, because nobody ever asked. There is one book he never let me dust: the Tide Tables, low on the left-hand shelf.'],
   },
-  lamp: {
-    scene: 'lampRoom', from: 'hatch', at: [820, 656], face: 1, flags: { ...MEMORY, scarfGot: 1, oilFilled: 1, lensClean: 1, lit: 1, ended: 1, hasOil: 1, latchOpen: 1 }, inv: ['pole', 'key'], held: null,
-    mouse: [700, 300], line: ['odile', 'You poked my gull with a stick, and still lit my lamp. Mortimer has not forgiven you. I have.'], odile: true,
+  reveal: {
+    scene: 'study', from: 'door', at: [700, 668], face: -1, flags: { ...BASE, cupSeen: 1, cardSeen: 1, boxTaken: 1, boxWound: 1, hummed: 1, shelfFound: 1, bookPulled: 1, drawerEmptied: 1, studyOpen: 1, letterSeen: 1, ledgerSeen: 1, solved: 1 }, inv: ['lantern', 'placecard', 'teacup', 'letter', 'ledger'], held: null,
+    mouse: [1020, 340], line: ['hester', 'You shut the door against the wind when nobody else would. I knew then you would look properly, Inspector.'], reveal: 1,
   },
 };
 
@@ -31,9 +31,9 @@ export function applyShot(name) {
   const s = SHOTS[name];
   if (!s) return null;
   state.flags = { ...s.flags }; state.inv = [...s.inv]; state.held = s.held;
-  fx.odileUp = !!s.odile;
+  fx.reveal = s.reveal || 0;
   enterScene(s.scene, s.from);
-  snapTo(pim, s.at[0], s.at[1]); pim.face = s.face;
+  snapTo(edda, s.at[0], s.at[1]); edda.face = s.face;
   mouse.x = s.mouse[0]; mouse.y = s.mouse[1]; mouse.seen = true;
   say(s.line[0], s.line[1]); skipTypewriter();
   return 3.4;

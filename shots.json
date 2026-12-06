@@ -1,6 +1,6 @@
 [
   { "name": "1-cover.jpg", "query": "?shot=cover" },
-  { "name": "2-net-rack.jpg", "query": "?shot=rack" },
-  { "name": "3-boat-shed.jpg", "query": "?shot=shed" },
-  { "name": "4-lamp-room.jpg", "query": "?shot=lamp" }
+  { "name": "2-dining-room.jpg", "query": "?shot=dining" },
+  { "name": "3-hester-remembers.jpg", "query": "?shot=remembers" },
+  { "name": "4-reveal.jpg", "query": "?shot=reveal" }
 ]

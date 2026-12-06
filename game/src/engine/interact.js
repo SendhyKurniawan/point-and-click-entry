@@ -1,10 +1,11 @@
 // Clicks and keys become actions: walk, then look/use/talk/go on a hotspot, with or without a held item. Answers at once.
 import { state } from '../story/flags.js';
 import { ITEMS, refusal } from '../story/script.js';
+import { COMBOS } from '../story/puzzles.js';
 import { say, dialogueActive, choosing, advance, choose, choiceAt, BOX } from '../ui/dialogue.js';
 import { slotAt, STRIP_Y } from '../ui/inventory.js';
 import { walkTo, faceToward, clampTo } from './walker.js';
-import { pim, scene } from './stage.js';
+import { edda, scene } from './stage.js';
 import * as sfx from '../audio/sfx.js';
 
 let pending = null;
@@ -27,7 +28,7 @@ export function hoverInfo(x, y) {
   if (state.held) return { mode: 'use', label: `Use ${ITEMS[state.held].name} on ${noun(h)}`, h };
   return { mode: h.verb, label: `${VERBS[h.verb]} ${h.name}`, h };
 }
-const noun = (h) => (h.id === 'odile' ? h.name : h.name.toLowerCase());
+const noun = (h) => (h.id === 'hester' ? h.name : h.name.toLowerCase());
 
 async function run(fn) {
   busy = true;
@@ -37,28 +38,28 @@ async function run(fn) {
 
 async function actOn(h) {
   if (h.act) await h.act();
-  else await say('pim', text(h.look));
+  else await say('edda', text(h.look));
 }
 
 async function useOn(h, item) {
   const fn = h.use && h.use[item];
   state.held = null;
   const result = fn ? await fn() : false;
-  if (result === false) { sfx.nope(); await say('pim', refusal(ITEMS[item].name, noun(h))); }
+  if (result === false) { sfx.nope(); await say('edda', refusal(ITEMS[item].name, noun(h))); }
 }
 
 function arrive() {
   if (!pending) return;
   const job = pending; pending = null;
-  faceToward(pim, job.h.rect[0] + job.h.rect[2] / 2);
+  faceToward(edda, job.h.rect[0] + job.h.rect[2] / 2);
   run(job.fn);
 }
 
-/** Called each frame with true on the frame Pim stops walking. */
+/** Called each frame with true on the frame Edda stops walking. */
 export function onArrive() { arrive(); }
 
 export function startWalk(x, y, run2) {
-  walkTo(pim, scene().bounds, x, y, run2);
+  walkTo(edda, scene().bounds, x, y, run2);
   sfx.click();
 }
 
@@ -71,19 +72,20 @@ export function onClick(x, y, button, dbl) {
   const si = slotAt(x, y);
   if (si >= 0) {
     const id = state.inv[si];
-    if (button === 2) run(() => say('pim', ITEMS[id].look));
+    if (button === 2) run(() => say('edda', ITEMS[id].look));
+    else if (state.held && state.held !== id && COMBOS[`${state.held}+${id}`]) { const f = COMBOS[`${state.held}+${id}`]; run(f); }
     else { state.held = state.held === id ? null : id; sfx.click(); }
     return;
   }
   if (y >= STRIP_Y) return;
   const h = hotspotAt(x, y);
-  if (button === 2) { if (h) run(() => say('pim', text(h.look))); else state.held = null; return; }
+  if (button === 2) { if (h) run(() => say('edda', text(h.look))); else state.held = null; return; }
   if (!h) { pending = null; startWalk(x, y, dbl); return; }
   const item = state.held;
   pending = { h, fn: () => (item ? useOn(h, item) : actOn(h)) };
-  const [sx, sy] = h.stand || [pim.x, pim.y];
+  const [sx, sy] = h.stand || [edda.x, edda.y];
   startWalk(sx, sy, dbl);
-  if (!pim.walking) arrive();
+  if (!edda.walking) arrive();
 }
 
 export function onKey(key) {
@@ -93,7 +95,7 @@ export function onKey(key) {
     else if (!choosing() && (k === ' ' || k === 'enter')) advance();
     return;
   }
-  if (k === 'escape') { state.held = null; if (pim.walking) { pim.x = pim.tx; pim.y = pim.ty; pim.walking = false; arrive(); } return; }
+  if (k === 'escape') { state.held = null; if (edda.walking) { edda.x = edda.tx; edda.y = edda.ty; edda.walking = false; arrive(); } return; }
   const dir = { arrowleft: [-170, 0], a: [-170, 0], arrowright: [170, 0], d: [170, 0], arrowup: [0, -50], w: [0, -50], arrowdown: [0, 50], s: [0, 50] }[k];
-  if (dir && !busy) { pending = null; const [tx, ty] = clampTo(scene().bounds, pim.x + dir[0], pim.y + dir[1]); startWalk(tx, ty, false); }
+  if (dir && !busy) { pending = null; const [tx, ty] = clampTo(scene().bounds, edda.x + dir[0], edda.y + dir[1]); startWalk(tx, ty, false); }
 }

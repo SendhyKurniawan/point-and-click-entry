@@ -1,8 +1,8 @@
-// The Lamplighter of Saltmere: a point-and-click adventure in plain static files (game/index.html
-// and ES modules, Canvas 2D, WebAudio, no library, no network). You are Pim, a lamplighter with a
-// tall hat and a brass pole, in a foggy harbour whose lighthouse has gone dark; Harbourmistress
-// Odile holds the key and remembers how you treated her gull. Four painted scenes (quay, net rack,
-// boat shed, lamp room), story-logic puzzles, a verb cursor, dialogue with choices, autosave.
+// The Hush at Marrowgate: a detective horror point-and-click in plain static files (game/index.html
+// and ES modules, Canvas 2D, WebAudio, no library, no network). You are Inspector Edda Crane, with a
+// lantern, in a house shut for thirty years where dinner is still laid for three. Mrs Hester Vane, the
+// ghost housekeeper, remembers whether you shut the door or shone your lamp in her face, and what you
+// found. Four painted rooms, story-logic puzzles, a deduction board, a verb cursor, dialogue, autosave.
 // This program hands the game in: it copies game/ and screenshots/ from beside this file to
 // /output and writes /output/dossier.json, the summary the judge reads, with the vendored library.
 //

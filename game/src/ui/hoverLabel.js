@@ -3,10 +3,10 @@ import { C } from '../art/palette.js';
 import { pill } from '../art/paintKit.js';
 
 export function drawHotspotHint(ctx, h, t, strong, tag) {
-  const [x, y, w, hh] = h.rect, pulse = 0.55 + Math.sin(t * 4 + x) * 0.2;
+  const [x, y, w, hh] = h.rect, pulse = 0.6 + Math.sin(t * 4 + x) * 0.2;
   ctx.save();
-  ctx.shadowColor = C.lamp; ctx.shadowBlur = strong ? 28 : 16;
-  ctx.lineWidth = strong ? 5 : 3.5; ctx.strokeStyle = `rgba(255,200,110,${strong ? 1 : pulse + 0.2})`;
+  ctx.shadowColor = C.lamp; ctx.shadowBlur = strong ? 30 : 18;
+  ctx.lineWidth = strong ? 5 : 4; ctx.strokeStyle = `rgba(226,242,255,${strong ? 1 : pulse + 0.3})`;
   ctx.setLineDash(strong ? [] : [14, 9]);
   ctx.beginPath(); ctx.roundRect(x, y, w, hh, 16); ctx.stroke();
   ctx.restore();

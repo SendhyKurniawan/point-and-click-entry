@@ -1,8 +1,8 @@
-// Colours of Saltmere: teal and indigo dusk, with warm lamp orange as the only hot accent.
+// Colours of Marrowgate: blue-black dark with a legible ambient floor, one warm lantern amber, and pale ghost teal.
 export const C = {
-  ink: '#08101e', night: '#0f1c38', indigo: '#1d2f5c', teal: '#2a6a78', deepTeal: '#123844', mist: '#b4d6dc',
-  lamp: '#ffb347', ember: '#ff7a2f', cream: '#f8e9c4', rust: '#b9532e', brass: '#e0a83e', gull: '#eef4f6',
-  moss: '#4c7a5a', wood: '#6a4630', deepWood: '#3a2418', skin: '#f2d3b0', sea: '#10304a',
+  ink: '#05080f', night: '#0a1226', indigo: '#1c2c52', slate: '#3a4f78', teal: '#7fe3d2', deepTeal: '#164a52', mist: '#a9c7d6',
+  lamp: '#ffb347', ember: '#ff7a2f', cream: '#f4e6c8', brass: '#d9a23c', paper: '#e9dcb8', velvet: '#6a2a3e',
+  wood: '#5a3a2a', deepWood: '#2a1a14', skin: '#ecd0b0', ghost: '#c7f5ee',
 };
 
 /** Hex colour plus alpha to an rgba() string, so gradients fade to the same hue instead of through black. */

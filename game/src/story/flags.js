@@ -1,8 +1,8 @@
-// The whole save-able world state: current scene, story flags, inventory, and the item in Pim's hand.
-export const state = { scene: 'quay', flags: {}, inv: ['pole'], held: null };
+// The whole save-able world state: current scene, story flags, inventory, and the item in Edda's hand.
+export const state = { scene: 'foyer', flags: {}, inv: ['lantern'], held: null };
 
-/** Transient animation state (not saved): gull flapping, beam spin, ending card, Odile climbing the stair. */
-export const fx = { gullFlap: 0, beam: 0, odileUp: false, card: false };
+/** Transient animation state (not saved): Hester's flicker, the panel opening, the ending card. */
+export const fx = { flicker: 0, reveal: 0, card: false, hush: 0 };
 
 const listeners = [];
 export const onChange = (fn) => listeners.push(fn);
@@ -13,9 +13,13 @@ export function setFlag(name, value = true) { state.flags[name] = value; changed
 
 export function loadState(saved) {
   state.scene = saved.scene; state.flags = saved.flags; state.inv = saved.inv; state.held = null;
+  fx.reveal = saved.flags.solved ? 1 : 0;
 }
 export function resetState() {
-  state.scene = 'quay'; state.flags = {}; state.inv = ['pole']; state.held = null;
+  state.scene = 'foyer'; state.flags = {}; state.inv = ['lantern']; state.held = null; fx.reveal = 0; fx.flicker = 0;
   changed();
 }
 export function touch() { changed(); }
+
+/** Hester trusts Edda only if the door was shut for her and the lantern never went in her face. */
+export const trusted = () => flag('kind') && !flag('rude');

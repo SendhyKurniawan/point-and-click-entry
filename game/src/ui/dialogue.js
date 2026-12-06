@@ -1,10 +1,10 @@
 // Dialogue box with portrait, speaker name, big text and numbered choices. say() and ask() return promises.
 import { C } from '../art/palette.js';
 import { wrapText } from '../art/paintKit.js';
-import { pimPortrait } from '../art/pim.js';
-import { odilePortrait } from '../art/odile.js';
+import { eddaPortrait } from '../art/edda.js';
+import { hesterPortrait } from '../art/hester.js';
 
-const WHO = { pim: { name: 'Pim', col: '#8fe0e8', portrait: pimPortrait }, odile: { name: 'Harbourmistress Odile', col: '#ffc680', portrait: odilePortrait } };
+const WHO = { edda: { name: 'Inspector Edda Crane', col: '#ffc680', portrait: eddaPortrait }, hester: { name: 'Mrs Hester Vane', col: '#9ff0e0', portrait: hesterPortrait } };
 let cur = null;
 let clock = 0;
 
@@ -52,7 +52,7 @@ export function drawDialogue(ctx, t, mouse) {
   const who = WHO[cur.who], { x, y, w, h } = BOX;
   ctx.save();
   ctx.beginPath(); ctx.roundRect(x, y, w, h, 22);
-  ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 24; ctx.fillStyle = 'rgba(8,14,30,0.94)'; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 24; ctx.fillStyle = 'rgba(6,10,24,0.95)'; ctx.fill(); ctx.shadowBlur = 0;
   ctx.lineWidth = 4; ctx.strokeStyle = C.brass; ctx.stroke();
   ctx.beginPath(); ctx.roundRect(x + 8, y + 8, w - 16, h - 16, 16); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(224,168,62,0.4)'; ctx.stroke();
   const talking = !cur.options && shown() < cur.text.length ? (Math.sin(t * 22) > 0 ? 1 : 0.2) : 0;

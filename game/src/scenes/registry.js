@@ -1,7 +1,7 @@
 // Every scene by id, in story order.
-import { quay } from './quay.js';
-import { netRack } from './netRack.js';
-import { boatShed } from './boatShed.js';
-import { lampRoom } from './lampRoom.js';
+import { foyer } from './foyer.js';
+import { diningRoom } from './diningRoom.js';
+import { library } from './library.js';
+import { study } from './study.js';
 
-export const SCENES = { quay, netRack, boatShed, lampRoom };
+export const SCENES = { foyer, diningRoom, library, study };

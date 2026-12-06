@@ -1,4 +1,4 @@
-// Pim's legs: a point that eases toward a target inside the scene's walkable floor, the instant you click.
+// Edda's legs: a point that eases toward a target inside the scene's walkable floor, the instant you click.
 export function makeWalker(x, y) {
   return { x, y, tx: x, ty: y, v: 0, walking: false, face: 1, phase: 0, run: false };
 }
@@ -18,10 +18,10 @@ export function snapTo(w, x, y) { w.x = w.tx = x; w.y = w.ty = y; w.walking = fa
 
 export function faceToward(w, x) { w.face = x >= w.x ? 1 : -1; }
 
-/** Depth scale: Pim is bigger near the front of the floor, smaller near the back. */
-export function depthScale(b, y) { return 0.98 + 0.26 * ((y - b.y0) / Math.max(1, b.y1 - b.y0)); }
+/** Depth scale: Edda is bigger near the front of the floor, smaller near the back. */
+export function depthScale(b, y) { return 1.08 + 0.24 * ((y - b.y0) / Math.max(1, b.y1 - b.y0)); }
 
-/** Returns true on the frame Pim arrives. */
+/** Returns true on the frame Edda arrives. */
 export function stepWalker(w, dt) {
   if (!w.walking) { w.v = 0; return false; }
   const dx = w.tx - w.x, dy = w.ty - w.y, d = Math.hypot(dx, dy);

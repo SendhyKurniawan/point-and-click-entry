@@ -1,7 +1,7 @@
 // Automatic save to localStorage; any failure (private mode, quota) is silently ignored so play never stops.
 import { state, loadState } from '../story/flags.js';
 
-const KEY = 'saltmere-lamplighter-v1';
+const KEY = 'marrowgate-hush-v1';
 
 export function saveGame() {
   try { localStorage.setItem(KEY, JSON.stringify({ scene: state.scene, flags: state.flags, inv: state.inv })); } catch { /* ignore */ }
